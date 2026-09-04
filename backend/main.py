@@ -79,7 +79,7 @@ def get_link_stats(code: str, db: Session = Depends(get_db)):
         last_clicked=last_click.timestamp if last_click else None,
     )
 
-@app.delete("/link/{code}")
+@app.delete("/links/{code}")
 def delete_link(code: str, db: Session = Depends(get_db)):
     link = db.query(models.Link).filter(models.Link.code == code).first()
     if not link:

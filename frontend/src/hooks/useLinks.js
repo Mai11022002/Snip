@@ -29,8 +29,15 @@ export function useLinks() {
     }, [])
 
     useEffect(() => {
-        // eslint-disable-next-line
-        refresh()
+        function handleVisibilityChange() {
+            if (document.visibilityState === 'visible') {
+                refresh()
+            }
+        }
+        document.addEventListener('visibilitychange', handleVisibilityChange)
+        return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange)
+        }
     }, [refresh])
 
     return { links, isLoading, isError: Boolean(error), error, refresh }
