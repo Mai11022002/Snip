@@ -24,7 +24,7 @@ export default function LinkCard({ link, onDeleted }) {
                 <p className="mt-1 truncate text-sm text-slate-500">{link.original_url}</p>
             </div>
             <Link
-                to={`/links/${link.code}`}
+                to={`/link/${link.code}`}
                 className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200"
             >
                 {link.click_count} click{link.click_count === 1 ? '' : 's'}
