@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchLinks, fetchLinkStats } from '../api/links'
+import { fetchLinks, fetchLinkStats } from '../api/links';
 
 export function useLinks() {
     const [links, setLinks] = useState([])
