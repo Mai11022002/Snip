@@ -1,9 +1,10 @@
+import html
 import os
 import secrets
 
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from dotenv import load_dotenv
@@ -88,12 +89,33 @@ def delete_link(code: str, db: Session = Depends(get_db)):
     db.commit()
     return {"success": True}
 
+def link_not_found_page(code: str) -> HTMLResponse:
+    """A small human-readable 404 for people who open a deleted or mistyped short link in a browser."""
+    home = allowed_origins[0]
+    page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link not found · Snip</title>
+<style>
+  body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f8fafc;
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #0f172a; }}
+  .card {{ max-width: 380px; padding: 32px; text-align: center; background: #fff;
+          border: 1px solid #e2e8f0; border-radius: 12px; }}
+  p {{ color: #64748b; font-size: 14px; }}
+  a {{ color: #0f172a; font-weight: 600; }}
+</style></head>
+<body><div class="card">
+  <h1 style="font-size:20px;margin:0 0 8px">Link not found</h1>
+  <p>The short link <strong>/{html.escape(code)}</strong> doesn't exist or was deleted.</p>
+  <a href="{html.escape(home)}">Make your own short link</a>
+</div></body></html>"""
+    return HTMLResponse(page, status_code=404)
+
 @app.get("/{code}")
 def redirect_to_original(code: str, db: Session = Depends(get_db)):
     link = db.query(models.Link).filter(models.Link.code == code).first()
     if not link:
-        raise HTTPException(status_code=404, detail="Link not found")
-    
+        return link_not_found_page(code)
+
     db.add(models.Click(link_id=link.id))
     db.commit()
 
