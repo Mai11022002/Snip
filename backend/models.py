@@ -9,7 +9,7 @@ class Link(Base):
     id = Column(Integer, primary_key=True, index=True)
     code = Column(String(10), unique=True, index=True, nullable=False)
     original_url = Column(String(2048), nullable=False)
-    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
     clicks = relationship("Click", back_populates="link", cascade="all, delete-orphan")
 
@@ -18,6 +18,6 @@ class Click(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     link_id = Column(Integer, ForeignKey("links.id"), nullable=False)
-    timestamp = Column(DateTime, default=lambda: datetime.now(UTC))
+    timestamp = Column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
     link = relationship("Link", back_populates="clicks")
